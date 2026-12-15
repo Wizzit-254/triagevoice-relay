@@ -1,0 +1,16 @@
+{
+  "name": "triagevoice-relay",
+  "version": "1.0.0",
+  "description": "Twilio ConversationRelay Voice AI clinical triage agent with streaming LLM/protocol fallback, barge-in cancellation, multilingual support, and SBAR dispatcher console.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/triage.test.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "twilio": "^5.5.0",
+    "ws": "^8.18.0"
+  }
+}

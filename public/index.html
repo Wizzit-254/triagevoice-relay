@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TriageVoice Relay — Twilio ConversationRelay Console</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="badge-row">
+        <span class="badge">Twilio Voice AI Hackathon • ConversationRelay + SBAR</span>
+        <span id="ws-status" class="status-pill offline" role="status" aria-live="polite">WS: Connecting...</span>
+        <span id="llm-mode-badge" class="status-pill fallback" role="status">Engine: Checking...</span>
+      </div>
+      <h1>TriageVoice Relay</h1>
+    </div>
+    <div class="controls" role="toolbar" aria-label="Call simulation controls">
+      <label class="sr-only" for="lang-select">Call Language</label>
+      <select id="lang-select" class="select-input" aria-label="Call Language">
+        <option value="en-US">English (en-US)</option>
+        <option value="sw-KE">Kiswahili (sw-KE)</option>
+        <option value="es-ES">Español (es-ES)</option>
+      </select>
+      <button id="btn-setup" class="btn secondary" type="button">Simulate Call Setup</button>
+      <button id="btn-dtmf" class="btn danger" type="button">DTMF "1" (Emergency)</button>
+      <button id="btn-reset" class="btn ghost" type="button">Reset Session</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="grid">
+      <article class="card" aria-labelledby="sim-heading">
+        <h2 id="sim-heading">1. Live ConversationRelay WebSocket Console</h2>
+        <p class="muted">
+          Streams real <code>/conversation-relay</code> WebSocket JSON frames (<code>setup</code>, <code>prompt</code>, <code>interrupt</code>, <code>dtmf</code>, <code>language</code>) with instant barge-in cancellation.
+        </p>
+
+        <form id="turn-form" class="form-row">
+          <label for="voice-input">Caller Utterance (<code>voicePrompt</code>)</label>
+          <input
+            id="voice-input"
+            type="text"
+            placeholder="e.g., I have chest pain and shortness of breath"
+            autocomplete="off"
+            required
+          />
+          <div class="btn-row">
+            <button class="btn primary" type="submit">Stream Voice Prompt</button>
+            <button id="btn-interrupt" class="btn warn" type="button">Send Barge-In Interrupt</button>
+            <label class="pace-toggle">
+              <input id="slow-stream" type="checkbox" checked />
+              <span>Demo pace (180ms/chunk for barge-in)</span>
+            </label>
+          </div>
+        </form>
+
+        <div class="quick-prompts" aria-label="Sample clinical utterances">
+          <span class="muted">Quick tests:</span>
+          <button type="button" class="chip" data-prompt="I have severe chest pain and difficulty breathing">Emergency (EN)</button>
+          <button type="button" class="chip" data-prompt="Nina homa kali na maumivu makali tangu jana">Urgent (SW)</button>
+          <button type="button" class="chip" data-prompt="Tengo fiebre alta y mareos desde ayer">Urgent (ES)</button>
+          <button type="button" class="chip" data-prompt="Mild sore throat for two days">Routine (EN)</button>
+        </div>
+
+        <div id="agent-reply" class="reply-box" aria-live="polite">
+          Agent Reply: Waiting for call setup...
+        </div>
+
+        <div class="split-logs">
+          <div>
+            <h3>Call Transcript</h3>
+            <ul id="transcript" class="transcript" aria-live="polite"></ul>
+          </div>
+          <div>
+            <h3>WebSocket Frame Log</h3>
+            <ul id="ws-frames" class="transcript mono" aria-live="polite"></ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" aria-labelledby="sbar-heading">
+        <h2 id="sbar-heading">2. Live Dispatcher SBAR &amp; Clinical Routing</h2>
+        <div class="urgency-wrap">
+          <span>Urgency: <span id="urgency-badge" class="urgency ROUTINE">ROUTINE</span></span>
+          <span class="meta-pill">Stage: <strong id="clinical-stage">GREETING</strong></span>
+          <span class="meta-pill">Interrupts: <strong id="interrupt-count">0</strong></span>
+        </div>
+
+        <dl class="sbar-list" aria-live="polite">
+          <dt>Situation</dt><dd id="sbar-s">Pending caller statement</dd>
+          <dt>Background</dt><dd id="sbar-b">Not yet provided</dd>
+          <dt>Assessment</dt><dd id="sbar-a">ROUTINE</dd>
+          <dt>Red Flags</dt><dd id="sbar-flags">None detected</dd>
+          <dt>Target Queue</dt><dd id="sbar-queue">Primary Care Scheduling</dd>
+          <dt>Recommendation</dt><dd id="sbar-r">Collect primary symptom and duration.</dd>
+        </dl>
+
+        <div class="dispatch-bar">
+          <button id="btn-sms-dispatch" class="btn secondary" type="button">Dispatch / Preview SBAR SMS</button>
+          <button id="btn-transfer-twiml" class="btn secondary" type="button">Preview Warm-Transfer &lt;Dial&gt;</button>
+          <button id="btn-relay-twiml" class="btn ghost" type="button">Preview ConversationRelay TwiML</button>
+        </div>
+
+        <div id="dispatch-status" class="dispatch-status hidden" aria-live="polite"></div>
+
+        <h3 id="twiml-title">Generated <code>/twiml</code> Endpoint Preview</h3>
+        <pre id="twiml-preview" class="code-box">Loading TwiML...</pre>
+      </article>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
